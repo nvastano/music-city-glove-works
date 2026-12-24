@@ -1,26 +1,19 @@
-<!DOCTYPE html>
-<html>
-<head>
-<base target="_blank">
-<style>
-*{box-sizing:border-box}
-body{margin:0;font:16px/1.45 system-ui,sans-serif;background:#faebc8;color:#011a30}
-header{background:#011a30;color:#faebc8;padding:1rem;border-bottom:3px solid #cb9746;font-weight:700}
-main{max-width:640px;margin:auto;padding:1rem}
-details{background:#fffaf0;border:2px solid #011a30;border-radius:10px;padding:.8rem;margin-bottom:.8rem}
-summary{font-weight:700;cursor:pointer}
-p{margin:.5rem 0;overflow-wrap:anywhere;white-space:pre-line}
-label{display:block;font-weight:700;margin-top:.8rem}
-select,input,textarea{width:100%;font:inherit;margin-top:.3rem}
-button,.btn{display:inline-block;margin:.8rem .5rem 0 0;padding:.6rem 1rem;border:0;border-radius:6px;background:#cb9746;color:#011a30;font:700 1rem system-ui,sans-serif;text-decoration:none}
-</style>
-</head>
-<body>
-<header>Music City Glove Works: Orders</header>
-<main id="list">Loading…</main>
-<script>
-const run = (name, ...args) => new Promise((ok, fail) =>
-  google.script.run.withSuccessHandler(ok).withFailureHandler(fail)[name](...args));
+const KEY = "gloveAdminPassword";
+let password = localStorage.getItem(KEY) || "";
+
+// text/plain keeps this a "simple" request, which Apps Script can answer across sites.
+async function run(action, ...args) {
+  let result;
+  try {
+    const res = await fetch(window.SITE.adminUrl, { method: "POST", credentials: "omit",
+      headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ password, action, args }) });
+    result = await res.json();
+  } catch {
+    throw new Error("Could not reach the admin service. Check your connection.");
+  }
+  if (!result.ok) throw new Error(result.error);
+  return result.data;
+}
 const el = (tag, props = {}, ...kids) => {
   const n = Object.assign(document.createElement(tag), props);
   n.append(...kids);
@@ -79,7 +72,7 @@ function card(o, statuses) {
     try {
       const r = await run('shareVideos', o.key);
       const text = el('textarea', { value: r.message, rows: 4, readOnly: true });
-      const sms = el('a', { className: 'btn', textContent: 'Text client', target: '_top',
+      const sms = el('a', { className: 'btn', textContent: 'Text client',
         href: 'sms:' + r.phone.replace(/[^\d+]/g, '') + '?&body=' + encodeURIComponent(r.message) });
       out.replaceChildren(text, sms);
     } catch (e) {
@@ -95,10 +88,39 @@ function card(o, statuses) {
     share, out);
 }
 
-const list = document.getElementById('list');
-run('listOrders')
-  .then(r => list.replaceChildren(...(r.orders.length ? r.orders.map(o => card(o, r.statuses)) : ['No orders yet.'])))
-  .catch(e => list.textContent = 'Could not load orders: ' + e.message);
-</script>
-</body>
-</html>
+const $ = id => document.getElementById(id);
+
+function showLogin(message) {
+  $("list").replaceChildren();
+  $("signout").hidden = true;
+  $("login").hidden = false;
+  $("login-error").textContent = message;
+}
+
+async function load() {
+  $("login").hidden = true;
+  $("list").textContent = "Loading…";
+  try {
+    const r = await run("listOrders");
+    localStorage.setItem(KEY, password);
+    $("signout").hidden = false;
+    $("list").replaceChildren(...(r.orders.length ? r.orders.map(o => card(o, r.statuses)) : ["No orders yet."]));
+  } catch (e) {
+    if (e.message === "Wrong password") localStorage.removeItem(KEY);
+    showLogin(e.message);
+  }
+}
+
+$("login").addEventListener("submit", e => {
+  e.preventDefault();
+  password = $("password").value;
+  $("password").value = "";
+  load();
+});
+$("signout").addEventListener("click", e => {
+  e.preventDefault();
+  localStorage.removeItem(KEY);
+  password = "";
+  showLogin("");
+});
+if (password) load(); else showLogin("");

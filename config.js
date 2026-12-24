@@ -3,8 +3,7 @@ window.SITE = {
   phone: "815-546-3032",
   sms: "+18155463032",
 
-  /* Admin page web app URL. The Admin tab stays hidden while this is blank.
-     Google sharing on the sheet and video folder controls who can get in. */
+  /* Admin web app URL used by admin.html (see google-admin/SETUP.md). The password is checked there. */
   adminUrl: "https://script.google.com/macros/s/AKfycbwfDMdQrks9R59i6cLlKxN0LzEaEnuwbrPgeiIJhqq1iCvW4Ue37Iabn38TTesgeQ2M/exec",
 
   /* Google Sheet web app URL (see google-sheet/SETUP.md). While blank, the form writes a text message instead. */
