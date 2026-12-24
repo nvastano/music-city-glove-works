@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_blank">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;background:#faebc8;color:#011a30}
+header{background:#011a30;color:#faebc8;padding:1rem;border-bottom:3px solid #cb9746;font-weight:700}
+main{max-width:640px;margin:auto;padding:1rem}
+details{background:#fffaf0;border:2px solid #011a30;border-radius:10px;padding:.8rem;margin-bottom:.8rem}
+summary{font-weight:700;cursor:pointer}
+p{margin:.5rem 0;overflow-wrap:anywhere;white-space:pre-line}
+label{display:block;font-weight:700;margin-top:.8rem}
+select,input,textarea{width:100%;font:inherit;margin-top:.3rem}
+button,.btn{display:inline-block;margin:.8rem .5rem 0 0;padding:.6rem 1rem;border:0;border-radius:6px;background:#cb9746;color:#011a30;font:700 1rem system-ui,sans-serif;text-decoration:none}
+</style>
+</head>
+<body>
+<header>Music City Glove Works: Orders</header>
+<main id="list">Loading…</main>
+<script>
+const run = (name, ...args) => new Promise((ok, fail) =>
+  google.script.run.withSuccessHandler(ok).withFailureHandler(fail)[name](...args));
+const el = (tag, props = {}, ...kids) => {
+  const n = Object.assign(document.createElement(tag), props);
+  n.append(...kids);
+  return n;
+};
+
+function put(url, file, progress) {
+  return new Promise((ok, fail) => {
+    const x = new XMLHttpRequest();
+    x.open('PUT', url);
+    x.upload.onprogress = e => progress(Math.round(100 * e.loaded / e.total));
+    x.onload = () => x.status < 300 ? ok(JSON.parse(x.responseText).id) : fail(new Error('Upload failed (' + x.status + ')'));
+    x.onerror = () => fail(new Error('Upload failed. Check your connection and try again.'));
+    x.send(file);
+  });
+}
+
+function uploader(o, kind, label, column) {
+  const input = el('input', { type: 'file', accept: 'video/*' });
+  const note = el('p');
+  const link = url => el('a', { href: url, textContent: 'Watch ' + kind + ' video' });
+  if (o[column]) note.append(link(o[column]));
+  input.onchange = async () => {
+    const file = input.files[0];
+    if (!file) return;
+    input.disabled = true;
+    try {
+      note.textContent = 'Starting…';
+      const url = await run('startUpload', o.key, kind, { name: file.name, type: file.type, size: file.size }, location.origin);
+      const id = await put(url, file, pct => note.textContent = 'Uploading ' + pct + '%. Keep this page open.');
+      o[column] = await run('finishUpload', o.key, kind, id);
+      note.replaceChildren('Saved. ', link(o[column]));
+    } catch (e) {
+      note.textContent = e.message;
+    }
+    input.disabled = false;
+    input.value = '';
+  };
+  return el('div', {}, el('label', {}, label, input), note);
+}
+
+function card(o, statuses) {
+  const status = el('select', {}, ...statuses.map(s => el('option', { textContent: s, selected: s === o.Status })));
+  const saved = el('p');
+  status.onchange = async () => {
+    saved.textContent = 'Saving…';
+    try { await run('setStatus', o.key, status.value); saved.textContent = 'Saved'; }
+    catch (e) { saved.textContent = 'Not saved: ' + e.message; }
+  };
+  const details = ['Phone', 'Sport', 'Position', 'Glove', 'Services', 'Pocket', 'Hinge', 'Shape', 'Good times', 'Customer notes']
+    .filter(k => o[k]).map(k => k + ': ' + o[k]).join('\n');
+  const out = el('div');
+  const share = el('button', { textContent: 'Share videos with client' });
+  share.onclick = async () => {
+    if (!confirm('Anyone who has the link will be able to watch these videos. Continue?')) return;
+    try {
+      const r = await run('shareVideos', o.key);
+      const text = el('textarea', { value: r.message, rows: 4, readOnly: true });
+      const sms = el('a', { className: 'btn', textContent: 'Text client', target: '_top',
+        href: 'sms:' + r.phone.replace(/[^\d+]/g, '') + '?&body=' + encodeURIComponent(r.message) });
+      out.replaceChildren(text, sms);
+    } catch (e) {
+      out.textContent = e.message;
+    }
+  };
+  return el('details', {},
+    el('summary', { textContent: o.Name + ' · ' + o.Status + ' · ' + o.Submitted }),
+    el('p', { textContent: details }),
+    el('label', {}, 'Status', status), saved,
+    uploader(o, 'before', 'Before video', 'Before video'),
+    uploader(o, 'after', 'After video', 'After video'),
+    share, out);
+}
+
+const list = document.getElementById('list');
+run('listOrders')
+  .then(r => list.replaceChildren(...(r.orders.length ? r.orders.map(o => card(o, r.statuses)) : ['No orders yet.'])))
+  .catch(e => list.textContent = 'Could not load orders: ' + e.message);
+</script>
+</body>
+</html>
