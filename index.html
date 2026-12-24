@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Remove this line when the site is approved, so Google can list it. -->
+<meta name="robots" content="noindex">
+<title>Music City Glove Works | Baseball &amp; Softball Glove Repair, Nashville</title>
+<meta name="description" content="Glove break-ins, relacing, repair and restoration in the Nashville area. By appointment only. Call or text Nate Johnson at 815-546-3032.">
+<link rel="icon" href="assets/icon.png">
+<link rel="apple-touch-icon" href="assets/icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow:wght@400;500;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#top">Music City Glove Works</a>
+  <nav><a href="#services">Services</a><a href="#work">Work</a><a href="#pricing">Pricing</a><a class="btn small" href="#book">Book</a></nav>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <img src="assets/logo.webp" width="1100" height="747" alt="Music City Glove Works: break in, restore, repair">
+    <h1>Baseball &amp; softball glove work in the Nashville area</h1>
+    <p>Break-ins, relacing, repairs and restorations by Nate Johnson. <strong>By appointment only.</strong></p>
+    <div class="actions">
+      <a class="btn" href="#book">Request an appointment</a>
+      <a class="btn ghost" href="tel:+18155463032">Call 815-546-3032</a>
+    </div>
+  </section>
+
+  <section id="services" class="band">
+    <h2>Services</h2>
+    <div class="grid four" id="service-cards"></div>
+  </section>
+
+  <section id="work">
+    <h2>See the work</h2>
+    <div class="grid two" id="videos"></div>
+    <figure class="tools">
+      <img src="assets/tools.webp" width="924" height="1120" loading="lazy" alt="Nate's wooden glove mallets and pocket-forming balls">
+      <figcaption>
+        <h3>The tools of the trade</h3>
+        <p>Wooden mallets to work the leather and hinge, ball mallets and forming balls to shape a deep, true pocket.</p>
+      </figcaption>
+    </figure>
+  </section>
+
+  <section id="pricing" class="band">
+    <h2>Pricing</h2>
+    <p class="lede">Price depends on the service and the glove's position. Anything marked “Quote” — just ask.</p>
+    <div class="table-wrap"><table id="prices"></table></div>
+  </section>
+
+  <section id="book">
+    <h2>Request an appointment</h2>
+    <p class="lede">Fill this out and it becomes a text message to Nate, ready for you to send.</p>
+    <form id="signup">
+      <label>Your name<input name="name" autocomplete="name" required></label>
+      <label>Your phone<input name="phone" type="tel" autocomplete="tel" required></label>
+      <label>Sport<select name="sport"><option>Baseball</option><option>Softball</option></select></label>
+      <label>Glove position<select name="position" id="position"></select></label>
+      <label class="wide"><span class="lab">Glove brand, model and size <small>(optional)</small></span><input name="glove"></label>
+      <fieldset class="wide"><legend>What do you need?</legend><div id="service-checks"></div></fieldset>
+      <label class="wide"><span class="lab">Days and times that work <small>(optional)</small></span><input name="when"></label>
+      <label class="wide"><span class="lab">Anything else? <small>(optional)</small></span><textarea name="notes" rows="3"></textarea></label>
+      <p class="error wide" id="error" role="alert" hidden>Pick at least one service.</p>
+      <button class="btn wide" type="submit">Create my text to Nate</button>
+    </form>
+    <div id="result" hidden>
+      <h3>Your message is ready</h3>
+      <p>It isn't sent yet. Tap <b>Open in Messages</b> and press send, or copy it and text it to <b>815-546-3032</b>.</p>
+      <pre id="message"></pre>
+      <div class="actions">
+        <a class="btn" id="send">Open in Messages</a>
+        <button class="btn ghost dark" type="button" id="copy">Copy message</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p class="brand">Music City Glove Works</p>
+  <p>Nate Johnson · Nashville area · By appointment only</p>
+  <p><a href="tel:+18155463032">Call 815-546-3032</a> · <a href="sms:+18155463032">Text Nate</a></p>
+</footer>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
