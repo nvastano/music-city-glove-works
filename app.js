@@ -46,7 +46,27 @@
   $("prices").append(el("thead", {}, head), el("tbody", {}, ...rows));
 
   const form = $("signup");
-  form.addEventListener("submit", e => {
+  if (S.endpoint) {
+    $("book-lede").textContent = "Send your request and Nate will contact you to set a time. Your details are saved so he can follow up.";
+    $("submit").textContent = "Send my request";
+  }
+
+  // True only when the sheet confirms it saved the row.
+  const save = async (f, services) => {
+    const data = new URLSearchParams();
+    ["name", "phone", "sport", "position", "glove", "when", "notes", "website"]
+      .forEach(k => data.set(k, f.get(k) || ""));
+    data.set("services", services.join(", "));
+    S.breakin.forEach((q, i) => data.set(q.short.toLowerCase(), f.get(`breakin${i}`) || ""));
+    try {
+      const res = await fetch(S.endpoint, { method: "POST", body: data, signal: AbortSignal.timeout(20000) });
+      return (await res.json()).ok === true;
+    } catch {
+      return false;
+    }
+  };
+
+  form.addEventListener("submit", async e => {
     e.preventDefault();
     const f = new FormData(form);
     const services = f.getAll("service");
@@ -66,6 +86,20 @@
     $("message").textContent = lines;
     $("send").href = `sms:${S.sms}?&body=${encodeURIComponent(lines)}`;
     $("copy").textContent = "Copy message";
+    if (S.endpoint) {
+      $("result").hidden = true;
+      $("submit").disabled = true;
+      $("submit").textContent = "Sending…";
+      const saved = await save(f, services);
+      $("submit").disabled = false;
+      $("submit").textContent = "Send my request";
+      $("result-title").textContent = saved ? "Request sent" : "Your request didn't go through";
+      $("result-text").textContent = saved
+        ? `Nate has your details and will be in touch. To reach him now, text ${S.phone}.`
+        : `Please text this message to Nate at ${S.phone} instead.`;
+      $("message").hidden = $("copy").hidden = $("send").hidden = saved;
+      if (saved) form.reset(), toggle();
+    }
     $("result").hidden = false;
     $("result").scrollIntoView({ behavior: "smooth", block: "nearest" });
   });

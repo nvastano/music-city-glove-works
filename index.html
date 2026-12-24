@@ -67,7 +67,7 @@
 
   <section id="book">
     <h2>Request an appointment</h2>
-    <p class="lede">Fill this out and it becomes a text message to Nate, ready for you to send.</p>
+    <p class="lede" id="book-lede">Fill this out and it becomes a text message to Nate, ready for you to send.</p>
     <form id="signup">
       <label>Your name<input name="name" autocomplete="name" required></label>
       <label>Your phone<input name="phone" type="tel" autocomplete="tel" required></label>
@@ -78,12 +78,13 @@
       <fieldset class="wide" id="breakin-fields" hidden disabled><legend>Your break-in</legend></fieldset>
       <label class="wide"><span class="lab">Days and times that work <small>(optional)</small></span><input name="when"></label>
       <label class="wide"><span class="lab">Anything else? <small>(optional)</small></span><textarea name="notes" rows="3"></textarea></label>
+      <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
       <p class="error wide" id="error" role="alert" hidden>Pick at least one service.</p>
-      <button class="btn wide" type="submit">Create my text to Nate</button>
+      <button class="btn wide" type="submit" id="submit">Create my text to Nate</button>
     </form>
     <div id="result" hidden>
-      <h3>Your message is ready</h3>
-      <p>It isn't sent yet. Tap <b>Open in Messages</b> and press send, or copy it and text it to <b>815-546-3032</b>.</p>
+      <h3 id="result-title">Your message is ready</h3>
+      <p id="result-text">It isn't sent yet. Tap <b>Open in Messages</b> and press send, or copy it and text it to <b>815-546-3032</b>.</p>
       <pre id="message"></pre>
       <div class="actions">
         <a class="btn" id="send">Open in Messages</a>

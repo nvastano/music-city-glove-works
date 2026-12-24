@@ -3,6 +3,7 @@
 Static site (no build step) for Nate Johnson's glove shop, served by GitHub Pages.
 
 - `config.js`: phone, services, prices and videos.
+- `google-sheet/`: script and setup steps for saving requests to a Google Sheet.
 - `pricing-worksheet.csv`: blank price sheet for Nate to fill in.
 - `assets/videos/`: put video files here, then set `file` in `config.js`.
 

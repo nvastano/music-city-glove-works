@@ -63,6 +63,8 @@ footer a{color:var(--gold)}
 .steps li::before{content:counter(s);display:block;font:2rem "Alfa Slab One",serif;color:var(--gold)}
 .steps p{margin:0}
 #breakin-fields{display:grid;gap:1rem;background:var(--cream)}
+.trap{position:absolute;left:-9999px;width:1px}
+.btn:disabled{opacity:.6;cursor:wait}
 @media (max-width:640px){
   nav{gap:.8rem;font-size:.95rem}
   .top .brand{display:none}

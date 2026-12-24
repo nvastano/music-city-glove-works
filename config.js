@@ -3,6 +3,9 @@ window.SITE = {
   phone: "815-546-3032",
   sms: "+18155463032",
 
+  /* Google Sheet web app URL (see google-sheet/SETUP.md). While blank, the form writes a text message instead. */
+  endpoint: "",
+
   positions: ["Infield", "Outfield", "Pitcher", "First base", "Catcher"],
 
   services: [
