@@ -7,6 +7,7 @@
 const SHEET_ID = 'PASTE_SHEET_ID';
 const FOLDER_ID = 'PASTE_VIDEO_FOLDER_ID';
 const STATUSES = ['Requested', 'Scheduled', 'Glove dropped off', 'In progress', 'Ready', 'Picked up', 'Cancelled'];
+const OFFICE_COLUMNS = ['Appointment', 'Price', 'Paid?', "Nate's notes"];
 const VIDEO_COLUMNS = { before: 'Before video', after: 'After video' };
 
 /* Run once from the editor to approve the permissions. */
@@ -21,7 +22,7 @@ function doPost(e) {
   try {
     const request = JSON.parse(e.postData.contents);
     checkPassword(request.password);
-    const actions = { listOrders: listOrders, setStatus: setStatus, startUpload: startUpload,
+    const actions = { listOrders: listOrders, setStatus: setStatus, saveDetails: saveDetails, startUpload: startUpload,
       finishUpload: finishUpload, shareVideos: shareVideos };
     if (!Object.prototype.hasOwnProperty.call(actions, request.action)) throw new Error('Unknown action');
     result = { ok: true, data: actions[request.action].apply(null, request.args || []) };
@@ -99,6 +100,17 @@ function listOrders() {
 function setStatus(key, status) {
   if (STATUSES.indexOf(status) < 0) throw new Error('Unknown status');
   sheet().getRange(findOrder(key).row, column('Status')).setValue(status);
+}
+
+/* Saves Nate's own fields. Stored as plain text, so "12/29 5:30pm" or "$60" stay as typed. */
+function saveDetails(key, changes) {
+  const row = findOrder(key).row;
+  OFFICE_COLUMNS.forEach(name => {
+    if (!Object.prototype.hasOwnProperty.call(changes, name)) return;
+    let value = String(changes[name]).trim().slice(0, 2000);
+    if (/^[=+\-@]/.test(value)) value = "'" + value; // never let typed text run as a formula
+    sheet().getRange(row, column(name)).setNumberFormat('@').setValue(value);
+  });
 }
 
 /* Opens an upload slot in Drive, so the phone sends the video straight there (large files are fine). */

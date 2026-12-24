@@ -114,8 +114,38 @@ function detail(o) {
     }
   };
 
+  const inputs = {
+    "Appointment": el("input", { placeholder: "e.g. Tue 12/29, 5:30pm" }),
+    "Price": el("input", { placeholder: "e.g. $60", inputMode: "decimal" }),
+    "Paid?": el("select", {}, ...[...new Set(["", "No", "Deposit", "Yes", o["Paid?"] || ""])]
+      .map(v => el("option", { value: v, textContent: v || "Not set" }))),
+    "Nate's notes": el("textarea", { rows: 3 })
+  };
+  Object.entries(inputs).forEach(([name, input]) => input.value = o[name] || "");
+  const officeNote = el("p", { role: "status" });
+  const save = el("button", { type: "submit", className: "btn", textContent: "Save details" });
+  const officeForm = el("form", { className: "office" },
+    ...Object.entries(inputs).map(([name, input]) => el("label", {}, name, input)), save, officeNote);
+  officeForm.onsubmit = async e => {
+    e.preventDefault();
+    // Only send what was edited, so untouched sheet values are never rewritten.
+    const changes = Object.fromEntries(Object.entries(inputs)
+      .filter(([name, input]) => input.value !== (o[name] || "")).map(([name, input]) => [name, input.value]));
+    if (!Object.keys(changes).length) return officeNote.textContent = "Nothing to save.";
+    save.disabled = true;
+    officeNote.textContent = "Saving…";
+    try {
+      await run("saveDetails", o.key, changes);
+      Object.assign(o, changes);
+      officeNote.textContent = "Saved to the sheet";
+    } catch (err) {
+      officeNote.textContent = "Not saved: " + (err.message === "Unknown action"
+        ? "the admin script needs to be updated." : err.message);
+    }
+    save.disabled = false;
+  };
+
   const facts = (keys) => el("dl", {}, ...keys.filter(k => o[k]).flatMap(k => [el("dt", { textContent: k }), el("dd", { textContent: o[k] })]));
-  const office = ["Appointment", "Price", "Paid?", "Nate's notes"];
 
   const out = el("div");
   const share = el("button", { type: "button", className: "btn", textContent: "Share videos with client" });
@@ -139,7 +169,7 @@ function detail(o) {
     el("h3", { textContent: "Status" }), status, saved,
     el("h3", { textContent: "Glove" }),
     facts(["Services", "Sport", "Position", "Glove", "Pocket", "Hinge", "Shape", "Good times", "Customer notes"]),
-    ...(office.some(k => o[k]) ? [el("h3", { textContent: "From the sheet" }), facts(office)] : []),
+    el("h3", { textContent: "Appointment & payment" }), officeForm,
     el("h3", { textContent: "Videos" }),
     uploader(o, "before", "Before video", "Before video"),
     uploader(o, "after", "After video", "After video"),
