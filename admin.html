@@ -7,31 +7,82 @@
 <title>Glove Works Admin</title>
 <link rel="icon" href="assets/icon.png">
 <style>
+:root{--navy:#011a30;--gold:#cb9746;--cream:#faebc8;--paper:#fffaf0;--line:rgba(1,26,48,.16)}
 *{box-sizing:border-box}
-body{margin:0;font:16px/1.45 system-ui,sans-serif;background:#faebc8;color:#011a30}
-header{background:#011a30;color:#faebc8;padding:1rem;border-bottom:3px solid #cb9746;font-weight:700}
-main{max-width:640px;margin:auto;padding:1rem}
-details{background:#fffaf0;border:2px solid #011a30;border-radius:10px;padding:.8rem;margin-bottom:.8rem}
-summary{font-weight:700;cursor:pointer}
-p{margin:.5rem 0;overflow-wrap:anywhere;white-space:pre-line}
-label{display:block;font-weight:700;margin-top:.8rem}
-select,input,textarea{width:100%;font:inherit;margin-top:.3rem}
-button,.btn{display:inline-block;margin:.8rem .5rem 0 0;padding:.6rem 1rem;border:0;border-radius:6px;background:#cb9746;color:#011a30;font:700 1rem system-ui,sans-serif;text-decoration:none}
 [hidden]{display:none!important}
-header{display:flex;justify-content:space-between;gap:1rem}
-header a{color:#cb9746}
-input[type=password]{padding:.6rem;border:2px solid #011a30;border-radius:6px}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4efe3;color:var(--navy)}
+header{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.8rem 1rem;background:var(--navy);color:var(--cream);border-bottom:3px solid var(--gold);font-weight:700}
+header a,header button{color:var(--gold);background:none;border:0;font:inherit;text-decoration:underline;cursor:pointer;margin-left:.9rem;padding:0}
+main{max-width:1180px;margin:auto;padding:1rem}
+input,select,textarea{font:inherit;color:inherit;width:100%;padding:.55rem .7rem;border:1px solid var(--navy);border-radius:6px;background:#fff}
+button,.btn{font:700 .95rem system-ui,sans-serif;cursor:pointer}
+.btn{display:inline-block;padding:.55rem 1rem;border:0;border-radius:6px;background:var(--gold);color:var(--navy);text-decoration:none}
+.btn.line{background:none;border:1px solid var(--navy)}
+#login{max-width:420px;margin:2rem auto}
+#login input{margin:.3rem 0 .8rem}
+.filters{display:flex;gap:.4rem;overflow-x:auto;padding-bottom:.6rem}
+.filters button{white-space:nowrap;padding:.4rem .8rem;border:1px solid var(--line);border-radius:99px;background:#fff;color:var(--navy)}
+.filters button[aria-pressed=true]{background:var(--navy);color:var(--cream)}
+.filters b{margin-left:.35rem;color:var(--gold)}
+.tools{display:grid;grid-template-columns:1fr auto;gap:.6rem;margin-bottom:.8rem}
+.tools select{width:auto}
+.panes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:1rem;align-items:start}
+#rows{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.3fr) 84px 150px;gap:.75rem;align-items:center;width:100%;padding:.65rem .9rem;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;text-align:left;font:inherit}
+.row:hover{background:var(--paper)}
+.row[aria-current=true]{background:var(--cream)}
+.row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row small{display:block;opacity:.7;overflow:hidden;text-overflow:ellipsis}
+.badge{justify-self:start;padding:.15rem .6rem;border-radius:99px;font-size:.8rem;font-weight:700;background:#e4e7ec}
+.badge[data-s="Requested"]{background:#a8231c;color:#fff}
+.badge[data-s="Scheduled"]{background:#cfe0f5}
+.badge[data-s="Glove dropped off"]{background:#eadcf5}
+.badge[data-s="In progress"]{background:#f6dfae}
+.badge[data-s="Ready"]{background:#c8ead0}
+.empty{padding:1.5rem;text-align:center;opacity:.7}
+#detail{position:sticky;top:1rem;max-height:calc(100vh - 2rem);overflow:auto;background:#fff;border:1px solid var(--line);border-top:5px solid var(--gold);border-radius:10px;padding:1rem}
+#detail h2{margin:0 0 .6rem;font-size:1.25rem;overflow-wrap:anywhere}
+#detail h3{margin:1.2rem 0 .4rem;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;opacity:.7}
+.actions{display:flex;flex-wrap:wrap;gap:.5rem}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.25rem .9rem;margin:0}
+dt{opacity:.65}
+dd{margin:0;overflow-wrap:anywhere;white-space:pre-line}
+.video{margin-bottom:.8rem}
+.video label{font-weight:700}
+.video input{margin-top:.25rem}
+.video p{margin:.3rem 0 0}
+#back{display:none;margin-bottom:.8rem}
+@media (max-width:860px){
+  .panes{display:block}
+  .row{grid-template-columns:minmax(0,1fr) auto;gap:.2rem .6rem}
+  .row .what{grid-column:1}
+  .row .vids{display:none}
+  .row .badge{grid-column:2;grid-row:1/span 2}
+  #detail{position:fixed;inset:0;max-height:none;border-radius:0;z-index:2}
+  #back{display:inline-block}
+}
 </style>
 </head>
 <body>
-<header><span>Glove Works: Orders</span><span><a href="./">Site</a> <a href="#" id="signout" hidden>Sign out</a></span></header>
+<header><span>Glove Works: Orders</span><span><a href="./">Site</a><span id="signed" hidden><button type="button" id="refresh">Refresh</button><button type="button" id="signout">Sign out</button></span></span></header>
 <main>
   <form id="login" hidden>
     <label>Admin password<input type="password" id="password" autocomplete="current-password" required></label>
-    <button type="submit">Sign in</button>
+    <button class="btn" type="submit">Sign in</button>
     <p id="login-error" role="alert"></p>
   </form>
-  <div id="list"></div>
+  <p id="loading" hidden>Loading…</p>
+  <div id="board" hidden>
+    <div class="filters" id="filters"></div>
+    <div class="tools">
+      <input type="search" id="search" placeholder="Search name, phone or glove" aria-label="Search orders">
+      <select id="sort" aria-label="Sort"><option value="new">Newest first</option><option value="old">Oldest first</option></select>
+    </div>
+    <div class="panes">
+      <div id="rows"></div>
+      <aside id="detail" hidden><button class="btn line" type="button" id="back">← All orders</button><div id="order"></div></aside>
+    </div>
+  </div>
 </main>
 <script src="config.js"></script>
 <script src="admin.js"></script>
