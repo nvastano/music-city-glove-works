@@ -15,6 +15,19 @@
 
   [...S.positions, "Youth / other"].forEach(p => $("position").append(el("option", {}, p)));
 
+  const breakin = $("breakin-fields");
+  S.breakin.forEach((q, i) => {
+    const select = el("select", { name: `breakin${i}`, required: true },
+      el("option", { value: "" }, "Choose one"),
+      ...q.options.map(o => el("option", {}, o)),
+      el("option", {}, "Not sure, help me choose"));
+    breakin.append(el("label", {}, q.label, select));
+  });
+  const box = document.querySelector('input[name=service][value="Break-in & forming"]');
+  const toggle = () => { breakin.hidden = breakin.disabled = !box.checked; };
+  box.addEventListener("change", toggle);
+  $("book-breakin").addEventListener("click", () => { box.checked = true; toggle(); });
+
   S.videos.forEach(v => {
     const media = v.file
       ? el("video", { src: v.file, controls: true, playsInline: true, preload: "metadata" })
@@ -46,6 +59,7 @@
       `Glove: ${f.get("sport")}, ${f.get("position")}`,
       f.get("glove") && `Brand/model: ${f.get("glove")}`,
       `Service: ${services.join(", ")}`,
+      ...S.breakin.map((q, i) => f.get(`breakin${i}`) && `${q.short}: ${f.get(`breakin${i}`)}`),
       f.get("when") && `Good times: ${f.get("when")}`,
       f.get("notes") && `Notes: ${f.get("notes")}`
     ].filter(Boolean).join("\n");

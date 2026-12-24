@@ -16,7 +16,7 @@
 <body>
 <header class="top">
   <a class="brand" href="#top">Music City Glove Works</a>
-  <nav><a href="#services">Services</a><a href="#work">Work</a><a href="#pricing">Pricing</a><a class="btn small" href="#book">Book</a></nav>
+  <nav><a href="#services">Services</a><a href="#yumomi">Yumomi</a><a href="#work">Work</a><a href="#pricing">Pricing</a><a class="btn small" href="#book">Book</a></nav>
 </header>
 
 <main id="top">
@@ -33,6 +33,18 @@
   <section id="services" class="band">
     <h2>Services</h2>
     <div class="grid four" id="service-cards"></div>
+  </section>
+
+  <section id="yumomi" class="feature">
+    <h2>Yumomi break-in &amp; forming</h2>
+    <p class="lede">Nate's method is yumomi, a warm-water break-in technique from Japan. The leather is softened, then shaped by hand around how you play.</p>
+    <ol class="steps">
+      <li><h3>Soften</h3><p>Warm water relaxes the stiff leather of a new glove.</p></li>
+      <li><h3>Form</h3><p>Wooden mallets and forming balls set your pocket and hinge while the leather is willing to move.</p></li>
+      <li><h3>Settle</h3><p>The glove dries and holds its new shape, ready for you to play catch with it.</p></li>
+    </ol>
+    <p class="lede">You choose the pocket, the hinge and the shape.</p>
+    <div class="actions"><a class="btn" href="#book" id="book-breakin">Plan my break-in</a></div>
   </section>
 
   <section id="work">
@@ -63,6 +75,7 @@
       <label>Glove position<select name="position" id="position"></select></label>
       <label class="wide"><span class="lab">Glove brand, model and size <small>(optional)</small></span><input name="glove"></label>
       <fieldset class="wide"><legend>What do you need?</legend><div id="service-checks"></div></fieldset>
+      <fieldset class="wide" id="breakin-fields" hidden disabled><legend>Your break-in</legend></fieldset>
       <label class="wide"><span class="lab">Days and times that work <small>(optional)</small></span><input name="when"></label>
       <label class="wide"><span class="lab">Anything else? <small>(optional)</small></span><textarea name="notes" rows="3"></textarea></label>
       <p class="error wide" id="error" role="alert" hidden>Pick at least one service.</p>

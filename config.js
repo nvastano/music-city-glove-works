@@ -12,6 +12,16 @@ window.SITE = {
     { id: "restore",  name: "Restoration",        blurb: "Bring a worn or old favorite glove back to life." }
   ],
 
+  /* Asked only when a customer picks break-in. "Not sure" is added to each automatically. */
+  breakin: [
+    { label: "Where do you want the pocket?", short: "Pocket",
+      options: ["Base of the web", "Index finger", "Middle of the palm"] },
+    { label: "Where should the hinge be (how should it close)?", short: "Hinge",
+      options: ["Thumb to pinky", "Thumb to ring finger", "Thumb to middle finger"] },
+    { label: "What shape are you after?", short: "Shape",
+      options: ["Deep, rounded pocket", "Shallow and flat for quick transfers", "Wide open / flared", "V-shaped"] }
+  ],
+
   /* Fill in as Nate sends pricing. Example:  breakin: { Infield: "$50", Catcher: "$65" }
      Anything left blank shows as "Quote". */
   prices: { breakin: {}, relace: {}, repair: {}, restore: {} },
