@@ -4,7 +4,7 @@ window.SITE = {
   sms: "+18155463032",
 
   /* Google Sheet web app URL (see google-sheet/SETUP.md). While blank, the form writes a text message instead. */
-  endpoint: "",
+  endpoint: "https://script.google.com/macros/s/AKfycbycvXbnaNge6o3ZeKCLpBctmi0ntQnP-Q2-d3QgXESMzFZpG1HypD7_VGNUGdiiqRo/exec",
 
   positions: ["Infield", "Outfield", "Pitcher", "First base", "Catcher"],
 
