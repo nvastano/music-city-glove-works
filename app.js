@@ -46,6 +46,11 @@
   $("prices").append(el("thead", {}, head), el("tbody", {}, ...rows));
 
   const form = $("signup");
+  if (S.adminUrl) {
+    $("admin-link").href = S.adminUrl;
+    $("admin-link").hidden = false;
+  }
+
   if (S.endpoint) {
     $("book-lede").textContent = "Send your request and Nate will contact you to set a time. Your details are saved so he can follow up.";
     $("submit").textContent = "Send my request";

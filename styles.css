@@ -66,7 +66,8 @@ footer a{color:var(--gold)}
 .trap{position:absolute;left:-9999px;width:1px}
 .btn:disabled{opacity:.6;cursor:wait}
 @media (max-width:640px){
-  nav{gap:.8rem;font-size:.95rem}
+  nav{flex-wrap:wrap;justify-content:center;gap:.5rem;font-size:.9rem;letter-spacing:.04em}
+  nav .btn.small{padding:.3rem .6rem}
   .top .brand{display:none}
   .top{justify-content:center}
   form{grid-template-columns:1fr}
